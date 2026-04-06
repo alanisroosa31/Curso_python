@@ -1,0 +1,34 @@
+# importando as bibliotecas, os é para documentos, pandas é para trabalhar com listas
+import os
+import pandas as pd
+import plotly.express as px
+
+# lista todos os arquivos dentro do diretório Vendas
+lista_arquivo = os.listdir("/content/drive/MyDrive/Curso de python/Vendas") 
+
+# criando uma nova tabela vazia
+tabela_total = pd.DataFrame()
+
+# função para separar apenas os arquivos de vendas de produtos, panda le o formato csv, e armazena no arquivo, a nova tabela recebe os valores que selecionamos da tabela antiga
+for arquivo in lista_arquivo:
+    if "Vendas" in arquivo:
+        tabela = pd.read_csv(f"/content/drive/MyDrive/Curso de python/Vendas/{arquivo}")
+        tabela_total = pd.concat([tabela_total, tabela], ignore_index=True)
+
+# selecionando a tabela produto para fazer uma soma da quantidade vendida, e depois, organiza em forma crescente dos mais vendidos a menos vendidos
+tabela_produtos = tabela_total.groupby('Produto').sum()
+tabela_produtos = tabela_produtos[["Quantidade Vendida"]].sort_values(by = "Quantidade Vendida", ascending =False)
+
+# criando uma nova coluna de faturamento na tabela, onde essa coluna recebe o calculo da coluna de quantidade vendida, multiplicado pelo preço unitário do produto
+tabela_total['Faturamento'] = tabela_total['Quantidade Vendida'] * tabela_total['Preco Unitario']
+
+tabela_faturamento = tabela_total.groupby('Produto').sum()
+tabela_faturamento = tabela_faturamento[['Faturamento']].sort_values(by = 'Faturamento', ascending =False)
+
+
+tabela_lojas = tabela_total.groupby('Loja').sum()
+tabela_lojas = tabela_lojas[['Faturamento']]
+
+
+grafico = px.bar(tabela_lojas, x=tabela_lojas.index , y='Faturamento')
+grafico.show()
